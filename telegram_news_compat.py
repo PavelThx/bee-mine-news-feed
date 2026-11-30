@@ -1,4 +1,4 @@
-"""Mirror the latest public Bee-Mine Telegram posts into a static JSON feed."""
+"""Mirror the latest public BeeCraft Telegram posts into a static JSON feed."""
 
 import argparse
 import hashlib
@@ -31,7 +31,7 @@ OPENER = build_opener(NoRedirect())
 
 
 def fetch(url, limit, timeout=8):
-    request = Request(url, headers={"User-Agent": "Bee-Mine news feed/1.0"})
+    request = Request(url, headers={"User-Agent": "BeeCraft news feed/1.0"})
     with OPENER.open(request, timeout=timeout) as response:
         data = response.read(limit + 1)
     if len(data) > limit:
@@ -118,7 +118,7 @@ def photo_url(nodes):
     return photo_details(nodes)[0]
 
 
-def parse_posts(html):
+def parse_posts(html, limit=POST_LIMIT):
     parser = TelegramHTML()
     parser.feed(html)
     parser.close()
@@ -146,7 +146,7 @@ def parse_posts(html):
             "source_photo": source_photo,
             "source_photo_key": photo_key,
         }
-    return sorted(posts.values(), key=lambda post: post["id"], reverse=True)[:POST_LIMIT]
+    return sorted(posts.values(), key=lambda post: post["id"], reverse=True)[:limit]
 
 
 def publish(path, data):
@@ -243,7 +243,7 @@ def mirror_photo(directory, url):
 def sync(directory):
     posts = parse_posts(fetch(FEED_URL, 2_000_000).decode("utf-8"))
     if not posts:
-        raise ValueError("No public Bee-Mine posts found; keeping the last feed")
+        raise ValueError("No public BeeCraft posts found; keeping the last feed")
     try:
         previous = json.loads((directory / "latest.json").read_text(encoding="utf-8"))
         previous_posts = {p.get("id"): p for p in previous.get("posts", []) if isinstance(p, dict)}
@@ -293,4 +293,3 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("directory", type=Path)
     sync(cli.parse_args().directory)
-
