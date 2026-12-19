@@ -146,6 +146,10 @@ def parse_posts(html, limit=POST_LIMIT):
             "source_photo": source_photo,
             "source_photo_key": photo_key,
         }
+        if any(n.has_class("tgme_widget_message_video_wrap") or
+               n.has_class("tgme_widget_message_video_thumb") or
+               n.has_class("tgme_widget_message_video_player") for n in nodes):
+            posts[post_id]["video"] = True
     return sorted(posts.values(), key=lambda post: post["id"], reverse=True)[:limit]
 
 
