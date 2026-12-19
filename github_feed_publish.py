@@ -62,6 +62,11 @@ def sync(directory):
         old_exists = bool(old_name and (directory / old_name).is_file())
         if not post["text"] and old.get("text"):
             post["text"] = old["text"]
+        if post.get("video") is True:
+            # The website links to Telegram with a shared cover, even without a thumbnail.
+            updated[post["id"]] = post
+            accepted.append(post)
+            continue
         if not post["text"] and not source and not old:
             # Unsupported attachments alone carry no indexable news content.
             continue
